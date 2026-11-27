@@ -1,0 +1,598 @@
+<title>Mind Grind</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: ruhige App-Spalte auf hellem Lila-Weiß; Navy trägt die Schrift, Pink ist der einzige Akzent, Neon nur auf Navy */
+:root{
+  --on:#0D0D55; --pink:#FF99DC; --navy:#0D0D55; --neon:#D9F103; --lilac:#D2C7FF;
+  --bg:#F7F5FF; --surface:#FFFFFF; --ink:#0D0D55; --muted:#5F5E8F; --line:#E6E0FF; --soft:#EFEBFF;
+  --effort:#FF7FD0; --effort-soft:#FFEAF7; --grow:#0D0D55; --grow-soft:#EFEBFF;
+  --ok-soft:#F3F9CF; --sel-bg:#0D0D55; --sel-fg:#FFFFFF; --hero-fg:#FFFFFF; --hero-sub:#D2C7FF; --hero-em:#D9F103; --hero-btn:#D9F103; --hero-btn-fg:#0D0D55;
+  --mark:conic-gradient(#D9F103 0 25%,#FF99DC 0 50%,#0D0D55 0 75%,#D2C7FF 0); --hero-mark:conic-gradient(#D9F103 0 25%,#FF99DC 0 50%,transparent 0 75%,#D2C7FF 0);
+  --display:"DM Serif Display",Georgia,"Times New Roman",serif; --body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:16px; color-scheme:light;
+}
+/* Jeder Baustein hat seinen eigenen hellen Grund */
+body[data-step="fragebogen"],body[data-step="ursachen"],body[data-step="ziel"]{--bg:#F1EEFF;--soft:#E7E1FF;--line:#DDD5FF}
+body[data-step="ergebnis"],body[data-step="verantwortung"]{--bg:#FFF2FA;--soft:#FFE4F4;--line:#FAD3EC}
+body[data-step="wissen"],body[data-step="workout"]{--bg:#F8FBE3;--soft:#EEF4C4;--line:#E2EAB0}
+body[data-step="verlauf"],body[data-step="lehrkraft"]{--bg:#F6F6FA;--soft:#ECECF4;--line:#E1E1EC}
+body{transition:background-color .3s}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.6}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap.wide{max-width:1000px}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,6vw,48px)}
+h2{font-size:clamp(26px,4.6vw,32px)}
+h3{font-size:20px}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.label{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.grid2>*{min-width:0}
+
+.proto{background:var(--soft);color:var(--muted);font-size:12px;padding:6px 0;text-align:center}
+.proto .wrap{padding-block:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 0 14px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-size:26px;line-height:1;display:flex;align-items:center;white-space:pre}
+.brand::before{content:"";margin-right:10px;width:24px;height:24px;border-radius:50%;flex:none;background:var(--mark);box-shadow:0 0 0 1px var(--line)}
+.brand span{color:inherit}
+.brand small{display:none}
+.seg{display:flex;background:var(--soft);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--muted);font:600 13px var(--body);padding:6px 13px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(13,13,85,.12)}
+
+.steps{display:flex;gap:4px;overflow-x:auto;padding:2px 0 22px;scrollbar-width:none;border-bottom:1px solid var(--line);margin-bottom:24px}
+.steps::-webkit-scrollbar{display:none}
+.steps a{flex:0 0 auto;text-decoration:none;color:var(--muted);font-size:13px;font-weight:500;padding:6px 11px;border-radius:999px;display:flex;gap:6px;align-items:center}
+.steps a .n{font-size:11px;font-weight:700;opacity:.7}
+.steps a.done{color:var(--ink)}
+.steps a.done .n::after{content:" ✓"}
+.steps a.cur{background:var(--sel-bg);color:var(--sel-fg)}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+
+/* Startseite: eine ruhige Navy-Fläche */
+.hero{background:var(--navy);color:var(--hero-fg);border-radius:24px;padding:clamp(26px,6vw,52px);display:flex;flex-direction:column;gap:18px;position:relative;overflow:hidden}
+.hero .lbl{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--hero-sub)}
+.hero h1 em{font-style:normal;color:var(--hero-em)}
+.hero p{color:var(--hero-sub);font-size:17px;max-width:38ch}
+.hero .btn{background:var(--hero-btn);color:var(--hero-btn-fg);align-self:flex-start}
+.hero .mark{position:absolute;right:-40px;top:-40px;width:150px;aspect-ratio:1;border-radius:50%;background:var(--hero-mark);opacity:.9}
+@media (max-width:520px){.hero .mark{width:110px;right:-38px;top:-38px}}
+
+.btn{border:0;cursor:pointer;font:600 15px var(--body);padding:12px 22px;border-radius:999px;background:var(--sel-bg);color:var(--sel-fg);text-decoration:none;display:inline-flex;gap:8px;align-items:center}
+.btn.effort{background:var(--sel-bg);color:var(--sel-fg)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn:focus-visible,.opt:focus-visible,.seg button:focus-visible,.steps a:focus-visible,.likert label:focus-within,input:focus-visible,textarea:focus-visible,select:focus-visible,tr:focus-visible,.chips button:focus-visible{outline:2px solid var(--effort);outline-offset:2px}
+
+.q{padding:18px 0;border-top:1px solid var(--line)}
+.q:first-child{border-top:0;padding-top:4px}
+.q p{font-weight:500;font-size:16px}
+.likert{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.likert label{border:1px solid var(--line);border-radius:10px;padding:9px 4px;text-align:center;font-size:12px;cursor:pointer;color:var(--muted);line-height:1.25;background:var(--surface)}
+.likert input{position:absolute;opacity:0;pointer-events:none}
+.likert label.on{background:var(--sel-bg);border-color:var(--sel-bg);color:var(--sel-fg)}
+.tag{display:inline-block;font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--ink)}
+.progress{height:4px;background:var(--soft);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--effort);border-radius:99px;transition:width .3s}
+
+.meter{display:flex;flex-direction:column;gap:10px}
+.meter .bar{height:8px;border-radius:99px;background:var(--soft);position:relative;overflow:hidden}
+.meter .bar i{position:absolute;inset:0 auto 0 0;border-radius:99px}
+.card.pinkc .bar i{background:var(--effort)!important}
+.card.lilacc .bar i{background:var(--grow)!important}
+.big{font-family:var(--display);font-size:52px;line-height:.95;font-variant-numeric:tabular-nums}
+
+.video{aspect-ratio:16/9;max-width:100%;border-radius:12px;background:var(--soft);color:var(--muted);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;font-size:13px;text-align:center;padding:12px}
+.video b{font-family:var(--display);font-weight:400;font-size:20px;color:var(--ink)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:11px 14px;font:500 15px var(--body);cursor:pointer}
+.opt.right{border-color:var(--ink);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--effort);background:var(--effort-soft)}
+.fb{font-size:14.5px;padding:11px 14px;border-radius:12px;background:var(--soft)}
+.fb.ok{background:var(--ok-soft)}
+.fb.no{background:var(--effort-soft)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:6px 11px;font:500 13px var(--body);cursor:pointer}
+.tabs button.ok{color:var(--ink)}
+.tabs button.ok::after{content:" ✓"}
+.tabs button.on{background:var(--sel-bg);color:var(--sel-fg)}
+
+.axes{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.axis{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface)}
+.axis .ends{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;margin:8px 0 6px}
+.axis .line{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--line),var(--ink))}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.duo>div{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--surface);display:flex;flex-direction:column;gap:6px;min-width:0;border-top:3px solid var(--effort)}
+.duo .verant{border-top-color:var(--ink)}
+.duo h3{font-size:22px}
+@media (max-width:440px){.duo{grid-template-columns:1fr}}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 13px;font:500 14px var(--body);cursor:pointer}
+.chips button.on{background:var(--sel-bg);border-color:var(--sel-bg);color:var(--sel-fg)}
+.reason{display:flex;flex-direction:column;gap:8px;padding:14px 0;border-top:1px solid var(--line)}
+.reason .row button{flex:1 1 140px}
+
+textarea,input[type=text],select{width:100%;font:15px var(--body);padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+textarea{min-height:72px;resize:vertical}
+
+.goal{border:1px solid var(--line);border-radius:12px;padding:13px;display:flex;gap:10px;align-items:flex-start;cursor:pointer;background:var(--surface)}
+.goal input{margin-top:5px;accent-color:var(--ink)}
+.goal.on{border-color:var(--ink)}
+.days{display:grid;grid-template-columns:repeat(14,1fr);gap:4px}
+.days span{aspect-ratio:1;border-radius:6px;background:var(--soft);font-size:10px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-variant-numeric:tabular-nums}
+.days span.hit{background:var(--effort);color:var(--hit-fg,#0D0D55);font-weight:700}
+.days span.today{outline:1.5px solid var(--ink);outline-offset:1px}
+.log{display:flex;flex-direction:column;gap:10px}
+.log div{border-left:2px solid var(--effort);padding:2px 0 2px 12px;font-size:14px}
+
+.chart{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font:11px var(--body)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+tbody tr{cursor:pointer}
+tbody tr:hover,tbody tr.sel{background:var(--soft)}
+tbody tr:last-child td{border-bottom:0}
+.mini{display:inline-block;width:60px;height:5px;border-radius:3px;background:var(--soft);vertical-align:middle;margin-right:8px;position:relative;overflow:hidden}
+.mini i{position:absolute;inset:0 auto 0 0}
+.up{color:var(--ink);font-weight:600}.down{color:var(--ink);font-weight:600;background:var(--effort-soft);padding:0 4px;border-radius:4px}.flat{color:var(--muted);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:14px 16px}
+.kpi b{display:block;font-family:var(--display);font-weight:400;font-size:36px;font-variant-numeric:tabular-nums;line-height:1.1}
+.note{font-size:13.5px;color:var(--muted);border-left:2px solid var(--line);padding-left:12px}
+
+/* Farbschema C: Weiß mit Ingwer · Gelb mit Heu · Blau mit Seifenblasen */
+:root[data-pal="c"]{--on:#23263A;--navy:#E0D2AA;--bg:#F5F2E6;--surface:#FFFDF6;--ink:#23263A;--muted:#66687A;--line:#E3DDC6;--soft:#ECE6D2;
+  --effort:#B89A52;--effort-soft:#F1E8CC;--grow:#6F7BAA;--grow-soft:#E6E9F4;--ok-soft:#E6E9F4;--sel-bg:#3A4166;--sel-fg:#FFFDF6;
+  --hero-fg:#23263A;--hero-sub:#4C4B50;--hero-em:#56629A;--hero-btn:#3A4166;--hero-btn-fg:#FFFDF6;--hit-fg:#FFFDF6;
+  --mark:conic-gradient(#9BA5CA 0 25%,#E0D2AA 0 50%,#3A4166 0 75%,#EFEBD8 0);--hero-mark:conic-gradient(#9BA5CA 0 25%,#EFEBD8 0 50%,transparent 0 75%,#FFFDF6 0)}
+:root[data-pal="c"] body[data-step="fragebogen"],:root[data-pal="c"] body[data-step="ursachen"],:root[data-pal="c"] body[data-step="ziel"]{--bg:#EEF0F7;--soft:#E2E6F2;--line:#D6DBEC}
+:root[data-pal="c"] body[data-step="ergebnis"],:root[data-pal="c"] body[data-step="verantwortung"]{--bg:#F6F0DE;--soft:#EDE4C8;--line:#E3D8B6}
+:root[data-pal="c"] body[data-step="wissen"],:root[data-pal="c"] body[data-step="workout"]{--bg:#F7F5EC;--soft:#EEEADA;--line:#E4DFCA}
+:root[data-pal="c"] body[data-step="verlauf"],:root[data-pal="c"] body[data-step="lehrkraft"]{--bg:#F3F2EE;--soft:#E9E7E0;--line:#DFDCD3}
+/* Farbschema D: Steingrau · Hellblau · Mauve · Cognac */
+:root[data-pal="d"]{--on:#2B2730;--navy:#C07438;--bg:#F4F2F1;--surface:#FFFFFF;--ink:#2B2730;--muted:#6D6670;--line:#E3DFDC;--soft:#ECE8E6;
+  --effort:#C07438;--effort-soft:#F5E5D8;--grow:#6F8CB8;--grow-soft:#E6EDF8;--ok-soft:#E6EDF8;--sel-bg:#2B2730;--sel-fg:#FFFFFF;
+  --hero-fg:#FFFFFF;--hero-sub:#FFFFFF;--hero-em:#DDE7F6;--hero-btn:#FFFFFF;--hero-btn-fg:#2B2730;--hit-fg:#FFFFFF;
+  --mark:conic-gradient(#B6C9E6 0 25%,#C8B6CB 0 50%,#C07438 0 75%,#E8E5E3 0);--hero-mark:conic-gradient(#B6C9E6 0 25%,#C8B6CB 0 50%,transparent 0 75%,#E8E5E3 0)}
+:root[data-pal="d"] body[data-step="fragebogen"],:root[data-pal="d"] body[data-step="ursachen"],:root[data-pal="d"] body[data-step="ziel"]{--bg:#F4EEF4;--soft:#EAE0EA;--line:#DFD2DF}
+:root[data-pal="d"] body[data-step="ergebnis"],:root[data-pal="d"] body[data-step="verantwortung"]{--bg:#F8EEE6;--soft:#F0E0D3;--line:#E8D2C1}
+:root[data-pal="d"] body[data-step="wissen"],:root[data-pal="d"] body[data-step="workout"]{--bg:#EEF3FA;--soft:#E0E8F4;--line:#D3DDEE}
+:root[data-pal="d"] body[data-step="verlauf"],:root[data-pal="d"] body[data-step="lehrkraft"]{--bg:#F4F2F1;--soft:#ECE8E6;--line:#E3DFDC}
+.pal{display:flex;gap:6px;align-items:center}
+.pal button{width:28px;height:28px;border-radius:50%;border:2px solid var(--surface);cursor:pointer;padding:0;box-shadow:0 0 0 1px var(--line)}
+.pal button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
+.pal .pa{background:conic-gradient(#D9F103 0 25%,#FF99DC 0 50%,#0D0D55 0 75%,#D2C7FF 0)}
+.pal .pc{background:conic-gradient(#9BA5CA 0 33%,#E0D2AA 0 66%,#EFEBD8 0)}
+.pal .pd{background:conic-gradient(#B6C9E6 0 25%,#C8B6CB 0 50%,#C07438 0 75%,#E8E5E3 0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="proto"><div class="wrap">Prototyp mit <b>erfundenen Daten</b>. Fragen, Auswertung und Texte sind <b>Platzhalter</b> und noch nicht wissenschaftlich geprüft.</div></div>
+<div class="wrap" id="frame">
+  <div class="top">
+    <div class="brand">Mind <span>Grind</span><small>anstrengend ist okay</small></div>
+    <div class="row"><div class="pal" role="group" aria-label="Farbschema"><button class="pa" data-pal="a" aria-label="Pink und Navy"></button><button class="pc" data-pal="c" aria-label="Ingwer, Heu, Seifenblasen"></button><button class="pd" data-pal="d" aria-label="Cognac und Pastell"></button></div>
+    <div class="seg" role="group" aria-label="Ansicht wählen">
+      <button id="roleS" aria-pressed="true">Schüler/in</button>
+      <button id="roleT" aria-pressed="false">Lehrkraft</button>
+    </div></div>
+  </div>
+  <nav class="steps" id="steps" aria-label="Schritte"></nav>
+  <main id="view"></main>
+</div>
+
+<script>
+/* ---------- Inhalte (würden später versioniert aus einer Datei geladen) ---------- */
+const CONTENT_VERSION = "Fragebogen-Entwurf v0.1 (Platzhalter)";
+const SCALE = ["stimmt gar nicht","stimmt eher nicht","stimmt eher","stimmt genau"];
+const ITEMS = [
+  {id:"a1",s:"A",t:"Wenn eine Aufgabe schwer ist, bleibe ich trotzdem dran."},
+  {id:"a2",s:"A",t:"Ich übe auch dann, wenn es gerade keinen Spaß macht."},
+  {id:"a3",s:"A",t:"Wenn ich etwas nicht sofort verstehe, höre ich meistens auf.",rev:true},
+  {id:"a4",s:"A",t:"Vor Klassenarbeiten fange ich rechtzeitig mit dem Lernen an."},
+  {id:"m1",s:"U",t:"Wenn eine Arbeit schlecht läuft, liegt das oft daran, wie ich gelernt habe."},
+  {id:"m2",s:"U",t:"Wenn ich etwas nicht kann, bin ich dafür einfach nicht begabt.",rev:true},
+  {id:"m3",s:"U",t:"Schlechte Noten habe ich meistens, weil ich Pech hatte.",rev:true},
+  {id:"m4",s:"U",t:"Nach einem Misserfolg überlege ich, was ich nächstes Mal anders mache."},
+  {id:"e1",s:"U",t:"Wenn mir etwas gelingt, liegt das vor allem an meiner Übung."},
+  {id:"e2",s:"U",t:"Gute Noten habe ich meistens, weil die Arbeit leicht war.",rev:true}
+];
+const KNOW = [
+  {t:"Dein Gehirn kann wachsen", body:"Wenn du übst, werden Verbindungen zwischen Nervenzellen stärker. Fähigkeiten wachsen durch Übung, gute Strategien, Rückmeldung und Hilfe. Das Bild vom Gehirn als Muskel ist ein Vergleich: Es funktioniert ähnlich, ist aber kein Muskel.",
+   q:"Was hilft am meisten, damit eine Fähigkeit wächst?", o:["Abwarten, bis man es plötzlich kann","Üben, mit passender Strategie und Rückmeldung","Nur Aufgaben machen, die man schon kann"], a:1,
+   fb:["Leider nein. Von allein passiert wenig.","Genau. Üben allein reicht oft nicht, die Strategie und Rückmeldung machen den Unterschied.","Das fühlt sich gut an, bringt dich aber kaum weiter."]},
+  {t:"Anstrengung ist normal", body:"Dein Gehirn verbraucht etwa ein Fünftel der Energie deines Körpers in Ruhe. Intensives Denken erhöht den Verbrauch kaum, es fühlt sich aber anstrengend an. Das ist kein Zeichen, dass du es nicht kannst, sondern dass du gerade lernst.",
+   q:"Eine Aufgabe fühlt sich richtig anstrengend an. Was bedeutet das?", o:["Ich bin nicht gut genug dafür","Ich bin gerade in meiner Lernzone","Ich sollte sofort aufhören"], a:1,
+   fb:["Nein. Anstrengung sagt nichts über Begabung.","Richtig. Anstrengend heißt oft: Hier passiert Lernen.","Eine kurze Pause ist okay, aber Aufhören bringt dich nicht weiter."]},
+  {t:"Energie für den Kopf", body:"Genug trinken, regelmäßig ausgewogen essen und ausreichend schlafen. Gute Snacks sind z. B. Banane, Joghurt, Nüsse (Allergien beachten) oder Vollkornbrot. Schokolierte Nüsse sind okay, aber keine besondere Lernhilfe.",
+   q:"Welcher Snack passt gut zu einer Lernpause?", o:["Banane oder Joghurt","Energydrink","Gar nichts, Hunger macht wach"], a:0,
+   fb:["Gute Wahl.","Energydrinks sind für Jugendliche nicht empfohlen und keine Lernhilfe.","Hunger lenkt eher ab."]},
+  {t:"Lernen ist langfristig", body:"Verteilt wiederholen, dich selbst abfragen und anderen etwas erklären wirkt besser als immer wieder nur lesen. Schlaf hilft deinem Gedächtnis. Die Nacht vor der Klassenarbeit ist zum Schlafen da, nicht zum Durchlernen.",
+   q:"Welche Vorbereitung wirkt am besten?", o:["Am Abend vorher alles fünfmal lesen","An mehreren Tagen kurz üben und mich selbst abfragen","Die Nacht durchlernen"], a:1,
+   fb:["Fühlt sich sicher an, bleibt aber schlecht hängen.","Genau, das ist verteiltes Üben plus aktives Abrufen.","Schlafmangel schadet dem Gedächtnis."]}
+];
+const REASONS = [
+  {t:"Ich habe erst am Abend vorher angefangen.", c:true, fb:"Das kannst du beeinflussen: früher anfangen und Lernen auf mehrere Tage verteilen."},
+  {t:"Ich bin einfach zu dumm für Mathe.", c:false, fb:"Das klingt nach etwas Festem, das sich nicht ändern lässt. Das stimmt so nicht: Mathe-Können wächst mit Übung. Besser: „Ich habe noch nicht die richtige Strategie.“"},
+  {t:"Ich habe die Aufgaben nur angeschaut, aber nicht selbst gerechnet.", c:true, fb:"Beeinflussbar: Selbst rechnen und dich ohne Lösung abfragen wirkt viel besser."},
+  {t:"Ich hatte am Tag der Arbeit Kopfschmerzen.", c:false, fb:"Das konntest du kaum beeinflussen, und das ist fair zu sagen. Ein Teil bleibt aber in deiner Hand: Schlaf, Trinken, und Bescheid sagen, wenn es dir schlecht geht."},
+  {t:"Ich habe nicht nachgefragt, als ich das Thema nicht verstanden habe.", c:true, fb:"Beeinflussbar: Hilfe holen ist eine Strategie, keine Schwäche."}
+];
+const MINE = [
+  {t:"Wann ich anfange, für die Arbeit zu lernen", m:true, fb:"Deins. Du entscheidest, wann du startest."},
+  {t:"Wie schwer die Klassenarbeit ist", m:false, fb:"Nicht deins. Aber wie gut du vorbereitet bist, schon."},
+  {t:"Ob ich nachfrage, wenn ich etwas nicht verstehe", m:true, fb:"Deins. Nachfragen ist eine Entscheidung, keine Schwäche."},
+  {t:"Ob mein Handy beim Lernen neben mir liegt", m:true, fb:"Deins. Ein anderer Raum macht einen großen Unterschied."},
+  {t:"Wie laut es in der Klasse ist", m:false, fb:"Meist nicht deins. Du kannst aber um einen ruhigeren Platz bitten."},
+  {t:"Ob ich meine Hausaufgaben mache", m:true, fb:"Deins. Hier liegt viel Übungszeit."}
+];
+const RESP_CHIPS = ["meinen Lernstart","meine Übungszeit","mein Handy beim Lernen","das Nachfragen","meinen Schlaf vor Arbeiten"];
+const WORKOUTS = {
+  resp:{tag:"Verantwortung",cls:"ok",t:"In deiner Hand",d:"Verantwortung heißt nicht Schuld. Es heißt: Ich schaue, was ich selbst tun kann.",
+    q:"Deine Freundin sagt: „Die Arbeit war unfair, da kann man eh nichts machen.“ Was ist eine verantwortliche Antwort?", o:["„Stimmt, Pech gehabt.“","„Vielleicht war sie schwer. Was können wir fürs nächste Mal anders vorbereiten?“","„Selbst schuld, du hättest mehr lernen müssen.“"], a:1},
+  effort:{tag:"Anstrengung",cls:"e",t:"10-Minuten-Grind",d:"Nimm eine Aufgabe, die dir schwerfällt. Stelle einen Timer auf 10 Minuten und bleib dran, auch wenn es zäh wird. Danach: Was hast du geschafft?",
+    q:"Nach 6 Minuten kommst du nicht weiter. Was machst du?", o:["Aufhören, bringt eh nichts","Einen anderen Lösungsweg probieren oder ein Beispiel ansehen","Auf die Lösung warten"], a:1},
+  reframe:{tag:"Ursachen",cls:"g",t:"Erklärung umbauen",d:"Gedanken wie „Ich bin zu dumm“ bremsen. Bau sie um in etwas, das du ändern kannst.",
+    q:"Welcher Satz hilft dir nach einer schlechten Note am meisten weiter?", o:["„Ich kann das halt nicht.“","„Der Lehrer mag mich nicht.“","„Meine Vorbereitung hat nicht gepasst, nächstes Mal frage ich mich selbst ab.“"], a:2},
+  strategy:{tag:"Strategie",cls:"ok",t:"Strategie-Duell",d:"Zwei Wege, Vokabeln zu lernen. Welcher gewinnt?",
+    q:"Was bringt mehr für den Vokabeltest in einer Woche?", o:["Die Liste jeden Abend lesen","Jeden zweiten Tag zudecken und selbst abfragen"], a:1},
+  setback:{tag:"Rückschlag",cls:"w",t:"Nach dem Rückschlag",d:"Ein Rückschlag ist Information. Drei Fragen machen daraus einen Plan.",
+    q:"Was ist die beste erste Frage nach einem Rückschlag?", o:["Wer ist schuld?","Was davon konnte ich beeinflussen?","Warum passiert das immer mir?"], a:1}
+};
+const GOALS = {
+  effort:"Ich arbeite an drei Tagen jeweils 10 Minuten konzentriert an einer schwierigen Aufgabe.",
+  strategy:"Ich frage mich zweimal pro Woche ohne Unterlagen ab und kontrolliere danach meine Antworten.",
+  attribution:"Nach einer schwierigen Aufgabe notiere ich einmal, welche Strategie ich ändern kann.",
+  help:"Wenn ich etwas nicht verstehe, frage ich innerhalb von zwei Tagen nach.",
+  resp:"An vier Lerntagen lege ich mein Handy in einen anderen Raum."
+};
+const STEPS = [["start","Start"],["fragebogen","Fragebogen"],["ergebnis","Ergebnis"],["wissen","Wissen"],["ursachen","Ursachen"],["verantwortung","Verantwortung"],["workout","Workout"],["ziel","Ziel"],["verlauf","Verlauf"]];
+
+/* ---------- Zustand ---------- */
+const KEY="mindgrind-proto-v1";
+let S={answers:{},quiz:{},reasons:{},mine:{},respPick:null,respOwn:"",next:"",wo:{},goal:null,goalDays:[],checkins:[],role:"S",selT:null,tq:3};
+try{const raw=localStorage.getItem(KEY); if(raw) S=Object.assign(S,JSON.parse(raw));}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function scores(){
+  const v=it=>{const x=S.answers[it.id]; if(!x) return null; return it.rev?5-x:x;};
+  const mean=a=>{const b=a.filter(x=>x!=null); return b.length?b.reduce((p,c)=>p+c,0)/b.length:null;};
+  const A=mean(ITEMS.filter(i=>i.s==="A").map(v)), U=mean(ITEMS.filter(i=>i.s==="U").map(v));
+  const pct=x=>x==null?null:Math.round((x-1)/3*100);
+  return {A:pct(A),U:pct(U),done:Object.keys(S.answers).length===ITEMS.length};
+}
+function band(p){ if(p==null) return ["–",""]; if(p<45) return ["Hier ist noch viel drin","w"]; if(p<70) return ["Solide Basis","g"]; return ["Starke Basis","ok"]; }
+
+/* ---------- Diagramm ---------- */
+function lineChart(labels,series,opts={}){
+  const W=340,H=170,l=30,r=12,t=12,b=26,iw=W-l-r,ih=H-t-b;
+  const x=i=>l+(labels.length===1?iw/2:i*iw/(labels.length-1)), y=v=>t+ih-(v/100)*ih;
+  let g="";
+  [0,25,50,75,100].forEach(v=>{g+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${l-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;});
+  labels.forEach((lb,i)=>{g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${lb}</text>`;});
+  series.forEach(s=>{
+    const pts=s.values.map((v,i)=>v==null?null:[x(i),y(v)]).filter(Boolean);
+    if(!pts.length) return;
+    if(s.area) g+=`<path d="M${pts[0][0]},${y(0)} ${pts.map(p=>"L"+p[0]+","+p[1]).join(" ")} L${pts[pts.length-1][0]},${y(0)} Z" fill="${s.color}" opacity=".08"/>`;
+    g+=`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    pts.forEach((p,i)=>{const last=i===pts.length-1; g+=`<circle cx="${p[0]}" cy="${p[1]}" r="${last?4.5:3}" fill="${last?s.color:"var(--surface)"}" stroke="${s.color}" stroke-width="2"/>`;});
+  });
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.label||"Verlauf")}">${g}</svg>`;
+}
+const QL=["Q1/26","Q2/26","Q3/26","Q4/26"];
+
+/* ---------- Ansichten Schüler/in ---------- */
+const V={};
+V.start=()=>`
+  <section class="hero">
+    <span class="mark" aria-hidden="true"></span>
+    <span class="lbl">Hallo Mia · 8b</span>
+    <h1>Wie läuft's mit dem Lernen?<br><em>Ganz schön anstrengend?</em></h1>
+    <p>Lass uns schauen, was du übers Lernen denkst. Beantworte die Fragen und denk dabei an deine letzten Klassenarbeiten.</p>
+    <a class="btn" href="#fragebogen">Los geht's →</a>
+  </section>`;
+
+V.fragebogen=()=>{
+  const n=Object.keys(S.answers).length;
+  return `<div class="stack">
+  <div><p class="label">Phase A · ${esc(CONTENT_VERSION)}</p><h2 style="margin-top:6px">Wie lernst du?</h2>
+  <p class="muted" style="margin-top:6px">Kreuze an, was am ehesten auf dich zutrifft.</p></div>
+  <div class="progress" aria-label="Fortschritt"><i style="width:${n/ITEMS.length*100}%"></i></div>
+  <div class="card">${ITEMS.map((it,i)=>`
+    <div class="q"><div class="row" style="gap:8px"><span class="tag ${it.s==="A"?"e":"g"}">${it.s==="A"?"Anstrengung":"Ursachen"}</span><span class="small muted">${i+1} / ${ITEMS.length}</span></div>
+      <p style="margin-top:6px">${esc(it.t)}</p>
+      <div class="likert" role="radiogroup" aria-label="${esc(it.t)}">${SCALE.map((s,k)=>`
+        <label class="${S.answers[it.id]===k+1?"on":""}"><input type="radio" name="${it.id}" id="${it.id}-${k}" value="${k+1}" ${S.answers[it.id]===k+1?"checked":""}>${s}</label>`).join("")}
+      </div></div>`).join("")}
+  </div>
+  <div class="row"><button class="btn effort" id="toResult" ${n<ITEMS.length?"disabled":""}>Auswerten →</button>
+    <button class="btn ghost" id="fillDemo">Beispielantworten einsetzen</button></div></div>`;
+};
+
+V.ergebnis=()=>{
+  const sc=scores();
+  if(!sc.done) return `<div class="card stack"><h2>Noch nicht ganz</h2><p>Beantworte erst alle Fragen im Fragebogen.</p><a class="btn" href="#fragebogen">Zum Fragebogen</a></div>`;
+  const [ba,ca]=band(sc.A),[bu,cu]=band(sc.U);
+  const tA=sc.A<45?"Dranbleiben fällt dir manchmal schwer, wenn es zäh wird. Das geht vielen so, und genau das kann man trainieren."
+    :sc.A<70?"Du strengst dich oft an, aber nicht immer. Mit kleinen Grind-Einheiten kannst du das ausbauen.":"Du bleibst meistens dran, auch wenn es schwer wird. Das ist eine starke Grundlage.";
+  const tU=sc.U<45?"Nach Rückschlägen suchst du die Gründe oft bei Dingen, die du kaum ändern kannst. Wir schauen, wo du doch Einfluss hast."
+    :sc.U<70?"Manchmal siehst du, was du selbst ändern kannst, manchmal nicht. Daran arbeiten wir.":"Du erklärst dir Erfolge und Misserfolge oft mit Dingen, die du beeinflussen kannst, z. B. deiner Strategie. Das hilft beim Lernen.";
+  return `<div class="stack">
+  <div><p class="label">Phase B · Deine Rückmeldung</p><h2 style="margin-top:6px">Das ist dein Startpunkt</h2></div>
+  <div class="grid2">
+    <div class="card stack meter pinkc"><span class="label">Wie bereit bin ich, mich beim Lernen anzustrengen?</span>
+      <div class="row" style="justify-content:space-between"><span class="big">${sc.A}</span><span class="tag ${ca}">${ba}</span></div>
+      <div class="bar"><i style="width:${sc.A}%;background:var(--effort)"></i></div><p>${tA}</p></div>
+    <div class="card stack meter lilacc"><span class="label">Worauf führe ich Erfolge und Misserfolge zurück?</span>
+      <div class="row" style="justify-content:space-between"><span class="big">${sc.U}</span><span class="tag ${cu}">${bu}</span></div>
+      <div class="bar"><i style="width:${sc.U}%;background:var(--grow)"></i></div><p>${tU}</p></div>
+  </div>
+  <p class="note">Werte von 0 bis 100. Hoch heißt: eher lernförderlich. Das ist keine Eigenschaft, die festliegt. Beim nächsten Quartal kann es ganz anders aussehen.</p>
+  <div class="row"><a class="btn effort" href="#wissen">Weiter zum Wissen →</a></div></div>`;
+};
+
+V.wissen=()=>{
+  const i=S.kIdx||0, k=KNOW[i], ans=S.quiz[i];
+  return `<div class="stack">
+  <div><p class="label">Phase C · Wissen</p><h2 style="margin-top:6px">Wie dein Kopf lernt</h2></div>
+  <div class="tabs">${KNOW.map((x,j)=>`<button data-k="${j}" class="${j===i?"on":""} ${S.quiz[j]===x.a?"ok":""}">${j+1}. ${esc(x.t)}</button>`).join("")}</div>
+  <div class="card stack">
+    <div class="video"><b>▶ Erklärvideo, ca. 90 Sek.</b>Platzhalter: „${esc(k.t)}“</div>
+    <h3>${esc(k.t)}</h3><p>${esc(k.body)}</p>
+    <span class="label" style="margin-top:6px">Mini-Check</span><p style="font-weight:600">${esc(k.q)}</p>
+    <div class="opts">${k.o.map((o,j)=>`<button class="opt ${ans==null?"":j===k.a?"right":j===ans?"wrong":""}" data-q="${j}">${esc(o)}</button>`).join("")}</div>
+    ${ans!=null?`<div class="fb ${ans===k.a?"ok":"no"}">${esc(k.fb[ans])}</div>`:""}
+  </div>
+  <div class="row">${i<KNOW.length-1?`<button class="btn" data-k="${i+1}">Nächste Karte →</button>`:`<a class="btn effort" href="#ursachen">Weiter zu Ursachen →</a>`}</div></div>`;
+};
+
+V.ursachen=()=>`<div class="stack">
+  <div><p class="label">Phase D · Ursachen verstehen</p><h2 style="margin-top:6px">Woran lag's?</h2>
+  <p class="muted" style="margin-top:6px">Wie du dir einen Erfolg oder Misserfolg erklärst, beeinflusst, was du als Nächstes tust. Drei Fragen helfen beim Einordnen:</p></div>
+  <div class="axes">
+    <div class="axis"><span class="label">Wo liegt die Ursache?</span><div class="ends"><span>bei anderen</span><span>bei mir</span></div><div class="line"></div></div>
+    <div class="axis"><span class="label">Kann sich das ändern?</span><div class="ends"><span>bleibt so</span><span>veränderbar</span></div><div class="line"></div></div>
+    <div class="axis"><span class="label">Kann ich es beeinflussen?</span><div class="ends"><span>kaum</span><span>ja</span></div><div class="line"></div></div>
+  </div>
+  <p class="note">„Ich bin zu dumm“ liegt zwar bei dir, klingt aber, als ließe es sich nicht ändern, und das bremst. Hilfreich sind Ursachen, die du ändern kannst: Strategie, Übungszeit, Hilfe holen. Manche Dinge liegen wirklich nicht in deiner Hand. Das ehrlich zu sagen, gehört dazu.</p>
+  <div class="card"><span class="label">Fallbeispiel</span><h3 style="margin-top:4px">Die Mathearbeit lief schlecht. Mögliche Gründe:</h3>
+    ${REASONS.map((r,i)=>{const a=S.reasons[i];return `<div class="reason"><p style="font-weight:600">„${esc(r.t)}“</p>
+      <div class="row"><button class="opt ${a==null?"":a===true?(r.c?"right":"wrong"):""}" data-r="${i}" data-v="1">Kann ich beeinflussen</button>
+      <button class="opt ${a==null?"":a===false?(!r.c?"right":"wrong"):""}" data-r="${i}" data-v="0">Kann ich kaum beeinflussen</button></div>
+      ${a!=null?`<div class="fb ${a===r.c?"ok":"no"}">${esc(r.fb)}</div>`:""}</div>`;}).join("")}
+  </div>
+  <div class="card stack"><label for="nextStep" class="label">Und jetzt du: Was würdest du als Nächstes anders machen?</label>
+    <textarea id="nextStep" placeholder="z. B. Ich fange vier Tage vorher an und rechne jeden Tag drei Aufgaben selbst.">${esc(S.next)}</textarea></div>
+  <div class="row"><a class="btn effort" href="#verantwortung">Weiter zu Verantwortung →</a></div></div>`;
+
+V.verantwortung=()=>`<div class="stack">
+  <div><p class="label">Baustein · Verantwortung</p><h2 style="margin-top:6px">Was liegt in deiner Hand?</h2>
+  <p class="muted" style="margin-top:6px">Nicht alles kannst du beeinflussen. Aber mehr, als man oft denkt. Verantwortung übernehmen heißt: Ich kümmere mich um den Teil, der meiner ist.</p></div>
+  <div class="duo">
+    <div class="schuld"><span class="label" style="color:var(--on)">Schuld</span><h3>Wer hat's verbockt?</h3><p>Schaut zurück. Macht ein schlechtes Gefühl und bringt dich nicht weiter.</p></div>
+    <div class="verant"><span class="label" style="color:var(--on)">Verantwortung</span><h3>Was mache ich jetzt?</h3><p>Schaut nach vorn. Gibt dir einen nächsten Schritt.</p></div>
+  </div>
+  <div class="card"><span class="label">Meins oder nicht meins?</span>
+    ${MINE.map((r,i)=>{const a=S.mine[i];return `<div class="reason"><p style="font-weight:600">${esc(r.t)}</p>
+      <div class="row"><button class="opt ${a==null?"":a===true?(r.m?"right":"wrong"):""}" data-m="${i}" data-v="1">Meins</button>
+      <button class="opt ${a==null?"":a===false?(!r.m?"right":"wrong"):""}" data-m="${i}" data-v="0">Nicht meins</button></div>
+      ${a!=null?`<div class="fb ${a===r.m?"ok":"no"}">${esc(r.fb)}</div>`:""}</div>`;}).join("")}
+  </div>
+  <div class="card stack"><span class="label">Dein Verantwortungs-Satz</span>
+    <h3>Ich übernehme Verantwortung für …</h3>
+    <div class="chips">${RESP_CHIPS.map(c=>`<button data-rc="${esc(c)}" class="${S.respPick===c?"on":""}">${esc(c)}</button>`).join("")}</div>
+    <input type="text" id="respOwn" placeholder="oder in eigenen Worten …" value="${esc(S.respOwn)}">
+    ${(S.respPick||S.respOwn)?`<div class="fb ok"><b>Ich übernehme Verantwortung für ${esc(S.respOwn||S.respPick)}.</b></div>`:""}
+  </div>
+  <div class="row"><a class="btn effort" href="#workout">Zu deinem Workout →</a></div></div>`;
+
+function pickWorkouts(){
+  const sc=scores(); const out=[];
+  const A=sc.A??60, U=sc.U??60;
+  if(A<70) out.push(["effort",`Dein Wert bei „Anstrengung“ ist ${A}. Hier kannst du am meisten gewinnen.`]);
+  if(U<70) out.push(["reframe",`Dein Wert bei „Ursachen“ ist ${U}. Diese Übung hilft, Rückschläge anders einzuordnen.`]);
+  out.push(["strategy","Gute Strategien helfen allen, egal wo du startest."]);
+  if(out.length<3) out.push(["resp","Damit du weißt, was in deiner Hand liegt."]);
+  if(out.length<3) out.push(["setback","Damit du auch nach einem Rückschlag dranbleibst."]);
+  return S.woOverride||out.slice(0,3);
+}
+V.workout=()=>{
+  const list=pickWorkouts();
+  return `<div class="stack">
+  <div><p class="label">Phase E · Dein Gehirn-Workout</p><h2 style="margin-top:6px">Heute auf dem Plan</h2></div>
+  <div class="note"><b>Warum diese Übungen?</b> ${list.map(l=>esc(l[1])).join(" ")} Passt nicht? Du kannst unten selbst wählen.</div>
+  ${list.map(([k])=>{const w=WORKOUTS[k],a=S.wo[k];return `<div class="card stack">
+    <div class="row" style="justify-content:space-between"><h3>${esc(w.t)}</h3><span class="tag ${w.cls}">${w.tag}</span></div>
+    <p>${esc(w.d)}</p><p style="font-weight:600">${esc(w.q)}</p>
+    <div class="opts">${w.o.map((o,j)=>`<button class="opt ${a==null?"":j===w.a?"right":j===a?"wrong":""}" data-w="${k}" data-o="${j}">${esc(o)}</button>`).join("")}</div>
+    ${a!=null?`<div class="fb ${a===w.a?"ok":"no"}">${a===w.a?"Stark. Genau so kommst du weiter.":"Verständlich, aber das bringt dich nicht weiter. Probier's nochmal."}</div>`:""}
+  </div>`;}).join("")}
+  <div class="card stack"><label class="label" for="woPick">Selbst wählen</label>
+    <select id="woPick"><option value="">Vorschlag der App behalten</option>${Object.entries(WORKOUTS).map(([k,w])=>`<option value="${k}">${esc(w.t)} (${w.tag})</option>`).join("")}</select></div>
+  <div class="row"><a class="btn effort" href="#ziel">Ziel für zwei Wochen setzen →</a></div></div>`;
+};
+
+function goalSuggestions(){
+  const sc=scores(); const g=[];
+  if((sc.A??60)<70) g.push("effort");
+  g.push("strategy");
+  if((sc.U??60)<70) g.push("attribution");
+  if(g.length<3) g.push("resp");
+  if(g.length<3) g.push("help");
+  if(g.length<3) g.push("attribution");
+  return g.slice(0,3).map(k=>GOALS[k]);
+}
+V.ziel=()=>{
+  if(!S.goal){
+    const sug=goalSuggestions();
+    return `<div class="stack">
+    <div><p class="label">Zwei-Wochen-Ziel</p><h2 style="margin-top:6px">Wähle ein Ziel</h2>
+    <p class="muted" style="margin-top:6px">Klein, konkret und in zwei Wochen machbar. Drei Vorschläge passend zu deinem Training, oder du schreibst dein eigenes.</p></div>
+    <div class="stack" id="goalList">${sug.map((g,i)=>`<label class="goal ${S.goalPick===g?"on":""}"><input type="radio" name="goal" id="goal-${i}" value="${esc(g)}" ${S.goalPick===g?"checked":""}><span>${esc(g)}</span></label>`).join("")}
+      <label class="goal ${S.goalPick==="__own"?"on":""}"><input type="radio" name="goal" id="goal-own" value="__own" ${S.goalPick==="__own"?"checked":""}><span style="flex:1">Eigenes Ziel<input type="text" id="ownGoal" placeholder="Ich …" style="margin-top:8px" value="${esc(S.ownGoal||"")}"></span></label></div>
+    <div class="card stack"><span class="label">Sichtbar machen</span><p>Schreib dein Ziel auf ein Post-it an deinem Arbeitsplatz oder ins Hausaufgabenheft. Die App erinnert dich nach jeder Stunde an den Check-in.</p></div>
+    <div class="row"><button class="btn effort" id="setGoal">Ziel festlegen</button></div></div>`;
+  }
+  const day=S.goalDay||4;
+  return `<div class="stack">
+  <div><p class="label">Dein Ziel · Tag ${day} von 14</p><h2 style="margin-top:6px">${esc(S.goal)}</h2></div>
+  <div class="card stack"><span class="label">Deine zwei Wochen</span>
+    <div class="days">${Array.from({length:14},(_,i)=>`<span class="${S.goalDays.includes(i+1)?"hit":""} ${i+1===day?"today":""}">${i+1}</span>`).join("")}</div>
+    <p class="small muted">Orange = Tag mit Check-in „umgesetzt“.</p></div>
+  <div class="card stack"><h3>Check-in nach der Stunde</h3>
+    <div><p style="font-weight:600">Habe ich mein Vorhaben umgesetzt?</p>
+      <div class="row" style="margin-top:6px">${["ja","teilweise","nein"].map(x=>`<button class="opt ${S.ciDid===x?"right":""}" data-ci="${x}" style="flex:1">${x}</button>`).join("")}</div></div>
+    <div><label for="ciTry" style="font-weight:600">Was habe ich probiert?</label><textarea id="ciTry"></textarea></div>
+    <div><label for="ciHelp" style="font-weight:600">Was hat geholfen?</label><textarea id="ciHelp"></textarea></div>
+    <div><label for="ciNext" style="font-weight:600">Was ändere ich als Nächstes?</label><textarea id="ciNext"></textarea></div>
+    <div class="row"><button class="btn effort" id="saveCI">Check-in speichern</button></div></div>
+  ${S.checkins.length?`<div class="card stack"><span class="label">Bisherige Check-ins</span><div class="log">${S.checkins.slice().reverse().map(c=>`<div><b>Tag ${c.day} · ${esc(c.did)}</b>${c.tr?`<br>Probiert: ${esc(c.tr)}`:""}${c.nx?`<br>Nächstes Mal: ${esc(c.nx)}`:""}</div>`).join("")}</div></div>`:""}
+  <div class="row"><button class="btn ghost" id="endGoal">Nach 14 Tagen: Abschluss-Reflexion</button><button class="btn ghost" id="resetGoal">Ziel ändern</button></div>
+  ${S.endShow?`<div class="card stack"><h3>Abschluss</h3><p>Hast du dein Ziel erreicht? Welche Strategie hat geholfen, was war im Weg, und was passt du fürs nächste Ziel an?</p><p class="note">Ziel nicht ganz erreicht? Das ist kein Scheitern, sondern Information für den nächsten Anlauf.</p></div>`:""}
+  <div class="row"><a class="btn effort" href="#verlauf">Zu deinem Verlauf →</a></div></div>`;
+};
+
+V.verlauf=()=>{
+  const sc=scores();
+  const A=[48,55,61,sc.A], U=[42,50,58,sc.U];
+  return `<div class="stack">
+  <div><p class="label">Quartalsverlauf</p><h2 style="margin-top:6px">So entwickelst du dich</h2>
+  <p class="muted" style="margin-top:6px">Q1 bis Q3 sind Beispielwerte. Q4/26 ist dein heutiger Fragebogen${sc.done?"":" (noch nicht ausgefüllt)"}.</p></div>
+  <div class="card stack"><span class="label">Allgemeine Werte</span>
+    <div class="legend"><span><i style="background:var(--effort)"></i>Anstrengung</span><span><i style="background:var(--grow)"></i>Ursachen</span></div>
+    ${lineChart(QL,[{color:"var(--effort)",values:A,area:true},{color:"var(--grow)",values:U}],{label:"Verlauf Anstrengung und Ursachen über vier Quartale"})}</div>
+  <div class="card stack"><span class="label">Klassenarbeits-Reflexionen (getrennt von den allgemeinen Werten)</span>
+    <div class="log">
+      <div><b>Q2/26 · Mathe</b><br>Vorbereitung: 2 Tage vorher · Ursache: „zu spät angefangen“ · Nächster Schritt: früher üben</div>
+      <div><b>Q3/26 · Englisch</b><br>Vorbereitung: 5 Tage, Selbstabfrage · Ursache: „Strategie hat gepasst“ · Nächster Schritt: beibehalten</div>
+    </div><p class="small muted">Unterschiede können auch durch Fach, Schwierigkeit oder besondere Umstände entstehen.</p></div>
+  <div class="card stack"><span class="label">Ziele</span>
+    <div class="log"><div><b>Q3/26</b> · „Zweimal pro Woche selbst abfragen“ · erreicht</div>
+    <div><b>Q4/26</b> · ${S.goal?esc(S.goal)+" · läuft":"noch keins gewählt"}</div></div></div></div>`;
+};
+
+/* ---------- Lehrkraft ---------- */
+function rng(seed){return()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};}
+const NAMES=["Ali","Ben","Clara","Deniz","Emma","Finn","Hanna","Ilyas","Jana","Leon","Mia","Noah","Sofia","Tom"];
+const GSTAT=[["läuft","g"],["erreicht","ok"],["angepasst","w"],["kein Ziel","e"]];
+const CLASS=NAMES.map((n,i)=>{const r=rng(i*97+11);let a=30+r()*40,u=25+r()*45;const A=[],U=[];
+  for(let q=0;q<4;q++){a=Math.max(5,Math.min(98,a+(r()*16-4)));u=Math.max(5,Math.min(98,u+(r()*16-4)));A.push(Math.round(a));U.push(Math.round(u));}
+  return {id:"P-"+String(1001+i),n,A,U,g:GSTAT[Math.floor(r()*4)],ci:Math.floor(r()*9)};});
+function trend(arr,q){if(q===0) return `<span class="flat">–</span>`;const d=arr[q]-arr[q-1];return d>3?`<span class="up">▲ ${d}</span>`:d<-3?`<span class="down">▼ ${-d}</span>`:`<span class="flat">● ${d>0?"+":""}${d}</span>`;}
+const avg=(k,q)=>Math.round(CLASS.reduce((s,c)=>s+c[k][q],0)/CLASS.length);
+
+V.lehrkraft=()=>{
+  const q=S.tq, sel=CLASS.find(c=>c.id===S.selT);
+  const low=CLASS.filter(c=>c.A[q]<45||c.U[q]<45).length;
+  return `<div class="stack">
+  <div class="row" style="justify-content:space-between;align-items:flex-end">
+    <div><p class="label">Lehrkraft · Beispielklasse 8b · 14 Lernende</p><h2 style="margin-top:6px">Klassenübersicht</h2></div>
+    <div style="min-width:160px"><label class="label" for="tq">Erhebung</label><select id="tq">${QL.map((l,i)=>`<option value="${i}" ${i===q?"selected":""}>${l}</option>`).join("")}</select></div></div>
+  <div class="kpis">
+    <div class="kpi"><span class="label">Ø Anstrengung</span><b>${avg("A",q)}</b>${q?`<span class="small">${avg("A",q)-avg("A",q-1)>=0?"+":""}${avg("A",q)-avg("A",q-1)} zum Vorquartal</span>`:""}</div>
+    <div class="kpi"><span class="label">Ø Ursachen</span><b>${avg("U",q)}</b>${q?`<span class="small">${avg("U",q)-avg("U",q-1)>=0?"+":""}${avg("U",q)-avg("U",q-1)} zum Vorquartal</span>`:""}</div>
+    <div class="kpi"><span class="label">Ziele erreicht</span><b>${CLASS.filter(c=>c.g[0]==="erreicht").length} / 14</b></div>
+    <div class="kpi"><span class="label">Ansprechen lohnt</span><b>${low}</b><span class="small">Wert unter 45</span></div>
+  </div>
+  <div class="card stack"><span class="label">Klassenmittel über die Quartale</span>
+    <div class="legend"><span><i style="background:var(--effort)"></i>Anstrengung</span><span><i style="background:var(--grow)"></i>Ursachen</span></div>
+    ${lineChart(QL,[{color:"var(--effort)",values:QL.map((_,i)=>avg("A",i)),area:true},{color:"var(--grow)",values:QL.map((_,i)=>avg("U",i))}],{label:"Klassenmittel"})}</div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Name</th><th>Anstrengung</th><th>Ursachen</th><th>Ziel</th><th>Check-ins</th></tr></thead>
+    <tbody>${CLASS.map(c=>`<tr data-s="${c.id}" class="${c.id===S.selT?"sel":""}" tabindex="0">
+      <td><b>${c.n}</b> <span class="small muted">${c.id}</span></td>
+      <td><span class="mini"><i style="width:${c.A[q]}%;background:var(--effort)"></i></span>${c.A[q]} ${trend(c.A,q)}</td>
+      <td><span class="mini"><i style="width:${c.U[q]}%;background:var(--grow)"></i></span>${c.U[q]} ${trend(c.U,q)}</td>
+      <td><span class="tag ${c.g[1]}">${c.g[0]}</span></td><td>${c.ci}</td></tr>`).join("")}</tbody></table></div>
+  ${sel?`<div class="card stack"><div class="row" style="justify-content:space-between"><h3>${sel.n} · ${sel.id}</h3><span class="tag ${sel.g[1]}">Ziel: ${sel.g[0]}</span></div>
+    ${lineChart(QL,[{color:"var(--effort)",values:sel.A,area:true},{color:"var(--grow)",values:sel.U}],{label:"Verlauf "+sel.n})}
+    <p class="small muted">Letzte Reflexion (Beispiel): „Ich habe zu spät angefangen. Nächstes Mal frage ich mich vorher selbst ab.“</p></div>`:`<p class="small muted">Tippe auf eine Zeile, um den Verlauf einer Person zu sehen.</p>`}
+  <div class="card stack"><h3>Export (pseudonymisiert)</h3>
+    <p class="small muted">Nur Kennung statt Name. In der echten App nur für berechtigte Lehrkräfte und erst nach Datenschutzfreigabe.</p>
+    <textarea id="csv" readonly style="font-family:ui-monospace,Menlo,monospace;font-size:12px;min-height:120px">${"kennung;quartal;anstrengung;ursachen;ziel;checkins\n"+CLASS.map(c=>`${c.id};${QL[q]};${c.A[q]};${c.U[q]};${c.g[0]};${c.ci}`).join("\n")}</textarea>
+    <div class="row"><button class="btn ghost" id="copyCsv">CSV kopieren</button><span class="small muted" id="copyMsg"></span></div></div></div>`;
+};
+
+/* ---------- Router ---------- */
+function route(){
+  let h=(location.hash||"#start").slice(1);
+  if(S.role==="T") h="lehrkraft";
+  if(!V[h]) h="start";
+  if(h==="lehrkraft"&&S.role!=="T"){S.role="T";}
+  $("#frame").classList.toggle("wide",h==="lehrkraft");
+  document.body.dataset.step=h;
+  const pal=["a","c","d"].includes(S.pal)?S.pal:"a"; document.documentElement.dataset.pal=pal;
+  document.querySelectorAll(".pal button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.pal===pal));
+  $("#roleS").setAttribute("aria-pressed",S.role==="S"); $("#roleT").setAttribute("aria-pressed",S.role==="T");
+  const sc=scores();
+  const done={start:true,fragebogen:sc.done,ergebnis:sc.done,wissen:KNOW.every((k,i)=>S.quiz[i]!=null),ursachen:Object.keys(S.reasons).length===REASONS.length,verantwortung:Object.keys(S.mine).length===MINE.length,workout:Object.keys(S.wo).length>0,ziel:!!S.goal,verlauf:false};
+  $("#steps").hidden=S.role==="T";
+  $("#steps").innerHTML=STEPS.map(([k,l],i)=>`<a href="#${k}" class="${k===h?"cur":done[k]&&i>0?"done":""}"><span class="n">${i}</span>${l}</a>`).join("");
+  $("#view").innerHTML=V[h]();
+  bind(h); save();
+  const cur=$("#steps .cur"); if(cur) cur.scrollIntoView({block:"nearest",inline:"center"});
+}
+function rerender(){const y=scrollY;route();scrollTo(0,y);}
+function bind(h){
+  if(h==="fragebogen"){
+    document.querySelectorAll('.likert input').forEach(inp=>inp.addEventListener("change",()=>{S.answers[inp.name]=+inp.value;rerender();}));
+    $("#toResult").onclick=()=>{location.hash="#ergebnis";scrollTo(0,0);};
+    $("#fillDemo").onclick=()=>{const d={a1:3,a2:2,a3:3,a4:2,m1:3,m2:3,m3:2,m4:2,e1:3,e2:3};S.answers=d;rerender();};
+  }
+  if(h==="wissen"){
+    document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{S.kIdx=+b.dataset.k;rerender();});
+    document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{S.quiz[S.kIdx||0]=+b.dataset.q;rerender();});
+  }
+  if(h==="ursachen"){
+    document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{S.reasons[b.dataset.r]=b.dataset.v==="1";rerender();});
+    $("#nextStep").oninput=e=>{S.next=e.target.value;save();};
+  }
+  if(h==="verantwortung"){
+    document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{S.mine[b.dataset.m]=b.dataset.v==="1";rerender();});
+    document.querySelectorAll("[data-rc]").forEach(b=>b.onclick=()=>{S.respPick=b.dataset.rc;S.respOwn="";rerender();});
+    $("#respOwn").onchange=e=>{S.respOwn=e.target.value.trim();rerender();};
+  }
+  if(h==="workout"){
+    document.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{S.wo[b.dataset.w]=+b.dataset.o;rerender();});
+    $("#woPick").onchange=e=>{const v=e.target.value;S.woOverride=v?[[v,"Von dir selbst gewählt."]]:null;rerender();};
+  }
+  if(h==="ziel"){
+    if(!S.goal){
+      document.querySelectorAll('input[name=goal]').forEach(r=>r.onchange=()=>{S.goalPick=r.value;rerender();});
+      const og=$("#ownGoal"); og.oninput=e=>{S.ownGoal=e.target.value;save();}; og.onfocus=()=>{if(S.goalPick!=="__own"){S.goalPick="__own";rerender();$("#ownGoal").focus();}};
+      $("#setGoal").onclick=()=>{const g=S.goalPick==="__own"?(S.ownGoal||"").trim():S.goalPick; if(!g) return; S.goal=g;S.goalDay=4;S.goalDays=[1,3];S.checkins=[{day:1,did:"ja",tr:"10 Minuten Bruchrechnen",nx:""},{day:3,did:"ja",tr:"Timer gestellt, durchgehalten",nx:"Handy in anderes Zimmer"}];rerender();};
+    } else {
+      document.querySelectorAll("[data-ci]").forEach(b=>b.onclick=()=>{S.ciDid=b.dataset.ci;rerender();});
+      $("#saveCI").onclick=()=>{if(!S.ciDid) return; const d=S.goalDay;S.checkins.push({day:d,did:S.ciDid,tr:$("#ciTry").value,nx:$("#ciNext").value}); if(S.ciDid!=="nein"&&!S.goalDays.includes(d)) S.goalDays.push(d); S.goalDay=Math.min(14,d+1);S.ciDid=null;rerender();};
+      $("#endGoal").onclick=()=>{S.endShow=true;rerender();};
+      $("#resetGoal").onclick=()=>{S.goal=null;S.goalPick=null;S.checkins=[];S.goalDays=[];S.endShow=false;rerender();};
+    }
+  }
+  if(h==="lehrkraft"){
+    $("#tq").onchange=e=>{S.tq=+e.target.value;rerender();};
+    document.querySelectorAll("tr[data-s]").forEach(tr=>{const f=()=>{S.selT=tr.dataset.s;rerender();};tr.onclick=f;tr.onkeydown=e=>{if(e.key==="Enter")f();};});
+    $("#copyCsv").onclick=()=>{const t=$("#csv");const ok=()=>$("#copyMsg").textContent="Kopiert.";
+      try{navigator.clipboard.writeText(t.value).then(ok,()=>{t.select();$("#copyMsg").textContent="Text ist markiert, bitte manuell kopieren.";});}catch(e){t.select();}};
+  }
+}
+$("#roleS").onclick=()=>{S.role="S";if(location.hash==="#lehrkraft")location.hash="#start";else route();};
+document.querySelectorAll(".pal button").forEach(b=>b.onclick=()=>{S.pal=b.dataset.pal;rerender();});
+$("#roleT").onclick=()=>{S.role="T";route();};
+addEventListener("hashchange",()=>{route();scrollTo(0,0);});
+route();
+</script>
