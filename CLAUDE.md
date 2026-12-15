@@ -19,11 +19,13 @@ Digitales Training für Schüler/innen aller Jahrgangsstufen, die Hauptzielgrupp
 5. **Verantwortung:** von der Nutzerin ausdrücklich gewünscht. Schuld schaut zurück („Wer hat's verbockt?“), Verantwortung schaut nach vorn („Was mache ich jetzt?“). Dazu die Übung „Meins oder nicht meins?“ und der Satz „Ich übernehme Verantwortung für …“.
 6. **Workout:** Übungen, die nach den eigenen Werten ausgewählt werden. Die App zeigt, warum sie diese Übungen vorschlägt, und man kann selbst andere wählen.
 7. **Ziel:** ein Zwei-Wochen-Ziel aus 3 Vorschlägen oder ein eigenes, mit 14-Tage-Leiste, Check-in nach der Stunde und Abschluss-Reflexion.
-8. **Verlauf:** Werte je Quartal. Die Klassenarbeits-Reflexionen stehen getrennt von den allgemeinen Werten.
+8. **Verlauf:** Werte je Quartal. Die Klassenarbeits-Reflexionen stehen getrennt von den allgemeinen Werten. Am Ende lassen sich die Ergebnisse als Dokument mitnehmen: „Als PDF speichern oder drucken“ (Druckdialog mit eigener Druckansicht) oder „Als Datei herunterladen“ (HTML-Datei). Enthalten sind Werte, Wissens-Checks, Einstieg, nächster Schritt, Verantwortungs-Satz, Szenen-Wert (Vorschlag), Workouts, Ziel und Check-ins.
 
 Dazu kommt die **Lehrkraftansicht**: Klassenübersicht, Auswahl nach Erhebungszeitpunkt, Verlauf je Person und ein pseudonymisierter CSV-Export.
 
-**Offen:** Soll Verantwortung auch ein eigener Wert im Fragebogen, im Ergebnis und in der Lehrkraftansicht werden?
+**Fehlerkultur (Dezember 2026):** Der Artikel „Der andere ist schuld“ (Sophia Sichtermann, Soester Anzeiger / Frankfurter Rundschau) ist dreifach eingebaut: als Einstieg in „Ursachen“ (kurzes Zitat von Christoph Seckler mit Quelle und Frage „Kennst du das auch von dir?“), als Übung „Bei wem liegt's?“ unter „Verantwortung“ (fünf selbst formulierte Szenen: Ursache bei der Person, bei anderen oder Zufall, danach „Was kann die Person jetzt tun?“) und als aufklappbarer Hintergrund in der Lehrkraftansicht. Kein Artikeltext übernommen, nur ein kurzes Zitat mit Quellenangabe.
+
+**Offen:** Soll Verantwortung auch ein eigener Wert im Fragebogen, im Ergebnis und in der Lehrkraftansicht werden? Vorschlag: Aus der Übung „Bei wem liegt's?“ wird ein Wert von 0 bis 100 berechnet (Anteil der Antworten, die nach vorn schauen). Er wird bisher nur unter der Übung angezeigt und nirgends gespeichert oder ausgewertet.
 
 ## Gestaltung (Entscheidungen der Nutzerin)
 - **Gesamteindruck:** ruhig, nicht bunt. Die App soll nicht unruhig wirken.

@@ -1,3 +1,7 @@
+<!DOCTYPE html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mind Grind</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -151,6 +155,18 @@ tbody tr:last-child td{border-bottom:0}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .kpi{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:14px 16px}
 .kpi b{display:block;font-family:var(--display);font-weight:400;font-size:36px;font-variant-numeric:tabular-nums;line-height:1.1}
+#report{display:none}
+@media print{
+  @page{margin:16mm}
+  body{background:#fff!important;color:#000}
+  .proto,#frame{display:none!important}
+  #report{display:block;font:11pt/1.5 var(--body);color:#111}
+  #report h1{font-size:24pt;margin:0 0 4pt} #report h2{font-size:14pt;margin:14pt 0 4pt}
+  #report .rsec{break-inside:avoid} #report .rnote{font-size:9pt;color:#555}
+}
+.quote{margin:0;font-family:var(--display);font-size:clamp(20px,3.6vw,24px);line-height:1.25}
+.src{font-size:12.5px;color:var(--muted)}
+.src a{color:inherit}
 .note{font-size:13.5px;color:var(--muted);border-left:2px solid var(--line);padding-left:12px}
 
 /* Farbschema C: Weiß mit Ingwer · Gelb mit Heu · Blau mit Seifenblasen */
@@ -193,6 +209,7 @@ tbody tr:last-child td{border-bottom:0}
   <nav class="steps" id="steps" aria-label="Schritte"></nav>
   <main id="view"></main>
 </div>
+<div id="report" aria-hidden="true"></div>
 
 <script>
 /* ---------- Inhalte (würden später versioniert aus einer Datei geladen) ---------- */
@@ -239,6 +256,32 @@ const MINE = [
   {t:"Wie laut es in der Klasse ist", m:false, fb:"Meist nicht deins. Du kannst aber um einen ruhigeren Platz bitten."},
   {t:"Ob ich meine Hausaufgaben mache", m:true, fb:"Deins. Hier liegt viel Übungszeit."}
 ];
+/* Fehlerkultur: Einstieg, Szenen und Lehrkraft-Hintergrund. Szenen sind eigene Formulierungen, kein Artikeltext. */
+const FK_SOURCE = {
+  quote:"In einer schlechten Fehlerkultur werden Fehler […] vertuscht und Schuldzuweisungen gemacht.",
+  who:"Christoph Seckler, ESCP Business School",
+  cite:"zitiert nach Sophia Sichtermann: „Der andere ist schuld“: Am Umgang mit Fehlern lassen sich Deutsche im Alltag erkennen. Soester Anzeiger / Frankfurter Rundschau (Ippen.Media), Dezember 2026, abgerufen am 15.12.2026",
+  url:"https://www.soester-anzeiger.de/deutschland-welt/der-andere-ist-schuld-am-umgang-mit-fehlern-lassen-sich-deutsche-im-alltag-erkennen-zr-94639232.html"
+};
+const FK_INTRO = ["Kenn ich gut","Manchmal","Eher nicht"];
+const CAUSES = [["self","bei der Person selbst"],["other","bei anderen"],["luck","Zufall oder Umstände"]];
+const SCENES = [
+  {t:"Gruppenarbeit in Bio: Die Präsentation wird nicht fertig. Jonas findet an jeder Idee der anderen etwas auszusetzen, bringt aber selbst keinen Vorschlag ein.",
+   c:"self", cfb:"Ein großer Teil liegt bei Jonas. Kritisieren ist leicht, einen eigenen Vorschlag machen ist der Beitrag, der fehlt.",
+   q:"Was kann Jonas jetzt tun?", o:["Sagen, dass die anderen eben schlecht vorbereitet waren","Fürs nächste Treffen selbst einen Teil übernehmen und einen Vorschlag mitbringen"], a:1},
+  {t:"Lina hat ihre Hausaufgabe vergessen und sagt: „Meine Mutter hat mich gestern nicht erinnert.“",
+   c:"self", cfb:"Die Hausaufgabe ist Linas Sache. Die Ursache beim anderen zu suchen, fühlt sich kurz besser an, ändert aber nichts.",
+   q:"Was kann Lina jetzt tun?", o:["Sich eine eigene Erinnerung einrichten, z. B. im Hausaufgabenheft oder am Handy","Hoffen, dass ihre Mutter beim nächsten Mal dran denkt"], a:0},
+  {t:"Der Bus hat 20 Minuten Verspätung. Emre kommt zu spät zum Vokabeltest und verpasst die ersten Aufgaben.",
+   c:"luck", cfb:"Die Verspätung lag wirklich nicht bei Emre. Das ehrlich zu sagen, ist fair. Trotzdem bleibt ein Teil in seiner Hand.",
+   q:"Was kann Emre jetzt tun?", o:["Mit der Lehrkraft sprechen und fragen, ob er die Aufgaben nachholen kann","Sich ärgern und nichts sagen, ist ja eh nicht seine Schuld"], a:0},
+  {t:"Beim Fußball verliert Saras Team knapp. Sie ruft sofort: „Der Torwart hat's verbockt!“ Bei zwei Gegentoren stand sie selbst nicht hinten.",
+   c:"self", cfb:"Zumindest auch bei ihr. Sara schaut nur auf den Torwart, dabei haben zwei Gegentore mit ihr zu tun. Beides darf man sehen.",
+   q:"Was kann Sara jetzt tun?", o:["Im Training an ihrer eigenen Position arbeiten und das Spiel mit dem Team besprechen","Beim nächsten Mal einen anderen Torwart fordern"], a:0},
+  {t:"Mitten im Online-Test fällt in der ganzen Schule das WLAN aus. Ninas Antworten sind weg.",
+   c:"luck", cfb:"Hier liegt die Ursache bei den Umständen. Niemand hat's verbockt, auch Nina nicht.",
+   q:"Was kann Nina jetzt tun?", o:["Ruhig bleiben, Bescheid sagen und beim Nachschreiben ihr Wissen zeigen","Den Test innerlich abhaken, bringt ja eh nichts"], a:0}
+];
 const RESP_CHIPS = ["meinen Lernstart","meine Übungszeit","mein Handy beim Lernen","das Nachfragen","meinen Schlaf vor Arbeiten"];
 const WORKOUTS = {
   resp:{tag:"Verantwortung",cls:"ok",t:"In deiner Hand",d:"Verantwortung heißt nicht Schuld. Es heißt: Ich schaue, was ich selbst tun kann.",
@@ -263,7 +306,7 @@ const STEPS = [["start","Start"],["fragebogen","Fragebogen"],["ergebnis","Ergebn
 
 /* ---------- Zustand ---------- */
 const KEY="mindgrind-proto-v1";
-let S={answers:{},quiz:{},reasons:{},mine:{},respPick:null,respOwn:"",next:"",wo:{},goal:null,goalDays:[],checkins:[],role:"S",selT:null,tq:3};
+let S={answers:{},quiz:{},reasons:{},mine:{},respPick:null,respOwn:"",fkIntro:null,scene:{},sceneQ:{},next:"",wo:{},goal:null,goalDays:[],checkins:[],role:"S",selT:null,tq:3};
 try{const raw=localStorage.getItem(KEY); if(raw) S=Object.assign(S,JSON.parse(raw));}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 const $=s=>document.querySelector(s);
@@ -324,14 +367,18 @@ V.fragebogen=()=>{
     <button class="btn ghost" id="fillDemo">Beispielantworten einsetzen</button></div></div>`;
 };
 
-V.ergebnis=()=>{
-  const sc=scores();
-  if(!sc.done) return `<div class="card stack"><h2>Noch nicht ganz</h2><p>Beantworte erst alle Fragen im Fragebogen.</p><a class="btn" href="#fragebogen">Zum Fragebogen</a></div>`;
-  const [ba,ca]=band(sc.A),[bu,cu]=band(sc.U);
+function scoreTexts(sc){
   const tA=sc.A<45?"Dranbleiben fällt dir manchmal schwer, wenn es zäh wird. Das geht vielen so, und genau das kann man trainieren."
     :sc.A<70?"Du strengst dich oft an, aber nicht immer. Mit kleinen Grind-Einheiten kannst du das ausbauen.":"Du bleibst meistens dran, auch wenn es schwer wird. Das ist eine starke Grundlage.";
   const tU=sc.U<45?"Nach Rückschlägen suchst du die Gründe oft bei Dingen, die du kaum ändern kannst. Wir schauen, wo du doch Einfluss hast."
     :sc.U<70?"Manchmal siehst du, was du selbst ändern kannst, manchmal nicht. Daran arbeiten wir.":"Du erklärst dir Erfolge und Misserfolge oft mit Dingen, die du beeinflussen kannst, z. B. deiner Strategie. Das hilft beim Lernen.";
+  return {tA,tU};
+}
+V.ergebnis=()=>{
+  const sc=scores();
+  if(!sc.done) return `<div class="card stack"><h2>Noch nicht ganz</h2><p>Beantworte erst alle Fragen im Fragebogen.</p><a class="btn" href="#fragebogen">Zum Fragebogen</a></div>`;
+  const [ba,ca]=band(sc.A),[bu,cu]=band(sc.U);
+  const {tA,tU}=scoreTexts(sc);
   return `<div class="stack">
   <div><p class="label">Phase B · Deine Rückmeldung</p><h2 style="margin-top:6px">Das ist dein Startpunkt</h2></div>
   <div class="grid2">
@@ -363,7 +410,16 @@ V.wissen=()=>{
 
 V.ursachen=()=>`<div class="stack">
   <div><p class="label">Phase D · Ursachen verstehen</p><h2 style="margin-top:6px">Woran lag's?</h2>
-  <p class="muted" style="margin-top:6px">Wie du dir einen Erfolg oder Misserfolg erklärst, beeinflusst, was du als Nächstes tust. Drei Fragen helfen beim Einordnen:</p></div>
+  </div>
+  <div class="card stack"><span class="label">Zum Einstieg</span>
+    <blockquote class="quote">„${esc(FK_SOURCE.quote)}“</blockquote>
+    <p class="src">${esc(FK_SOURCE.who)}, ${esc(FK_SOURCE.cite)}. <a href="${esc(FK_SOURCE.url)}" target="_blank" rel="noopener">Zum Artikel</a></p>
+    <p>In einem Zeitungsartikel geht es darum, wie wir mit Fehlern umgehen. Die These: Viele sagen schnell „Der andere ist schuld“, statt einen Fehler zuzugeben und daraus zu lernen.</p>
+    <p style="font-weight:600">Kennst du das auch von dir?</p>
+    <div class="chips">${FK_INTRO.map(c=>`<button data-fki="${esc(c)}" class="${S.fkIntro===c?"on":""}">${esc(c)}</button>`).join("")}</div>
+    ${S.fkIntro?`<div class="fb">Danke für deine Ehrlichkeit. Fast alle kennen das. Spannend ist, was nach dem ersten „Der andere war's“ kommt.</div>`:""}
+  </div>
+  <p class="muted">Wie du dir einen Erfolg oder Misserfolg erklärst, beeinflusst, was du als Nächstes tust. Drei Fragen helfen beim Einordnen:</p>
   <div class="axes">
     <div class="axis"><span class="label">Wo liegt die Ursache?</span><div class="ends"><span>bei anderen</span><span>bei mir</span></div><div class="line"></div></div>
     <div class="axis"><span class="label">Kann sich das ändern?</span><div class="ends"><span>bleibt so</span><span>veränderbar</span></div><div class="line"></div></div>
@@ -387,6 +443,7 @@ V.verantwortung=()=>`<div class="stack">
     <div class="schuld"><span class="label" style="color:var(--on)">Schuld</span><h3>Wer hat's verbockt?</h3><p>Schaut zurück. Macht ein schlechtes Gefühl und bringt dich nicht weiter.</p></div>
     <div class="verant"><span class="label" style="color:var(--on)">Verantwortung</span><h3>Was mache ich jetzt?</h3><p>Schaut nach vorn. Gibt dir einen nächsten Schritt.</p></div>
   </div>
+  ${sceneCard()}
   <div class="card"><span class="label">Meins oder nicht meins?</span>
     ${MINE.map((r,i)=>{const a=S.mine[i];return `<div class="reason"><p style="font-weight:600">${esc(r.t)}</p>
       <div class="row"><button class="opt ${a==null?"":a===true?(r.m?"right":"wrong"):""}" data-m="${i}" data-v="1">Meins</button>
@@ -400,6 +457,26 @@ V.verantwortung=()=>`<div class="stack">
     ${(S.respPick||S.respOwn)?`<div class="fb ok"><b>Ich übernehme Verantwortung für ${esc(S.respOwn||S.respPick)}.</b></div>`:""}
   </div>
   <div class="row"><a class="btn effort" href="#workout">Zu deinem Workout →</a></div></div>`;
+
+function respScore(){
+  const done=SCENES.filter((_,i)=>S.sceneQ[i]!=null);
+  if(done.length<SCENES.length) return null;
+  return Math.round(SCENES.filter((sc,i)=>S.sceneQ[i]===sc.a).length/SCENES.length*100);
+}
+function sceneCard(){
+  const rs=respScore();
+  return `<div class="card"><span class="label">Bei wem liegt's?</span>
+    <p class="muted" style="margin-top:4px">Fünf kurze Szenen. Wo liegt die Ursache? Und was kann die Person jetzt selbst tun?</p>
+    ${SCENES.map((sc,i)=>{const c=S.scene[i],q=S.sceneQ[i];return `<div class="reason"><p style="font-weight:600">${esc(sc.t)}</p>
+      <div class="row">${CAUSES.map(([k,l])=>`<button class="opt ${c==null?"":k===sc.c?"right":k===c?"wrong":""}" data-sc="${i}" data-v="${k}">${esc(l)}</button>`).join("")}</div>
+      ${c!=null?`<div class="fb ${c===sc.c?"ok":"no"}">${esc(sc.cfb)}</div>
+      <p style="font-weight:600;margin-top:4px">${esc(sc.q)}</p>
+      <div class="opts">${sc.o.map((o,j)=>`<button class="opt ${q==null?"":j===sc.a?"right":j===q?"wrong":""}" data-sq="${i}" data-o="${j}">${esc(o)}</button>`).join("")}</div>
+      ${q!=null?`<div class="fb ${q===sc.a?"ok":"no"}">${q===sc.a?"Genau, das schaut nach vorn.":"Das schaut eher zurück oder wartet auf andere. Was bliebe in der eigenen Hand?"}</div>`:""}`:""}
+    </div>`;}).join("")}
+    ${rs!=null?`<p class="note" style="margin-top:12px"><b>Vorschlag, noch nicht entschieden:</b> Aus dieser Übung könnte später ein eigener Wert „Verantwortung“ entstehen. Hier wären es ${rs} von 100 (Anteil der Antworten, die nach vorn schauen). Er wird bisher nirgends gespeichert oder ausgewertet.</p>`:""}
+  </div>`;
+}
 
 function pickWorkouts(){
   const sc=scores(); const out=[];
@@ -467,6 +544,34 @@ V.ziel=()=>{
   <div class="row"><a class="btn effort" href="#verlauf">Zu deinem Verlauf →</a></div></div>`;
 };
 
+function reportHTML(){
+  const sc=scores(), {tA,tU}=sc.done?scoreTexts(sc):{tA:"",tU:""};
+  const today=new Date().toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"});
+  const quizOk=KNOW.filter((k,i)=>S.quiz[i]===k.a).length;
+  const rs=respScore();
+  const sec=(t,b)=>`<div class="rsec"><h2>${esc(t)}</h2>${b}</div>`;
+  const li=a=>a.length?`<ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul>`:`<p>Noch nichts eingetragen.</p>`;
+  return `<h1>Mind Grind: Meine Ergebnisse</h1>
+  <p>Mia · 8b · Stand ${today}</p>
+  <p class="rnote">Prototyp mit erfundenen Daten. Fragen, Auswertung und Texte sind Platzhalter und noch nicht wissenschaftlich geprüft.</p>
+  ${sec("Meine Werte",sc.done?`<p><b>Anstrengung: ${sc.A} von 100.</b> ${esc(tA)}</p><p><b>Ursachen: ${sc.U} von 100.</b> ${esc(tU)}</p><p class="rnote">Hoch heißt: eher lernförderlich. Das ist keine feste Eigenschaft und kann sich ändern.</p>`:`<p>Fragebogen noch nicht vollständig ausgefüllt.</p>`)}
+  ${sec("Wissen",`<p>${quizOk} von ${KNOW.length} Mini-Checks richtig.</p>`)}
+  ${sec("Ursachen",li([S.fkIntro?`Einstieg „Kennst du das auch von dir?“: ${esc(S.fkIntro)}`:"",S.next?`Das mache ich als Nächstes anders: ${esc(S.next)}`:""].filter(Boolean)))}
+  ${sec("Verantwortung",li([(S.respOwn||S.respPick)?`Ich übernehme Verantwortung für ${esc(S.respOwn||S.respPick)}.`:"",
+     rs!=null?`Übung „Bei wem liegt's?“: ${rs} von 100 (Anteil der Antworten, die nach vorn schauen; Vorschlag für einen Verantwortungs-Wert, noch nicht entschieden).`:""].filter(Boolean)))}
+  ${sec("Workout",li(Object.entries(S.wo).filter(([k])=>WORKOUTS[k]).map(([k,a])=>`${esc(WORKOUTS[k].t)}: ${a===WORKOUTS[k].a?"gelöst":"noch einmal probieren"}`)))}
+  ${sec("Mein Zwei-Wochen-Ziel",S.goal?`<p><b>${esc(S.goal)}</b></p><p>Tage mit Check-in „umgesetzt“: ${S.goalDays.length} von 14.</p>${li(S.checkins.map(c=>`Tag ${c.day} · ${esc(c.did)}${c.tr?` · Probiert: ${esc(c.tr)}`:""}${c.nx?` · Nächstes Mal: ${esc(c.nx)}`:""}`))}`:`<p>Noch kein Ziel gewählt.</p>`)}`;
+}
+function downloadReport(){
+  const doc=`<!DOCTYPE html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mind Grind – Meine Ergebnisse</title>
+<style>body{font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:#111;max-width:720px;margin:0 auto;padding:24px}h1{font-family:Georgia,serif;font-weight:400;font-size:30px;margin:0 0 4px}h2{font-family:Georgia,serif;font-weight:400;font-size:20px;margin:22px 0 6px}.rnote{font-size:13px;color:#555}</style>
+<body>${reportHTML()}</body></html>`;
+  const url=URL.createObjectURL(new Blob([doc],{type:"text/html"}));
+  const a=document.createElement("a"); a.href=url; a.download="mind-grind-ergebnisse.html"; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function printReport(){ $("#report").innerHTML=reportHTML(); window.print(); }
+
 V.verlauf=()=>{
   const sc=scores();
   const A=[48,55,61,sc.A], U=[42,50,58,sc.U];
@@ -483,7 +588,11 @@ V.verlauf=()=>{
     </div><p class="small muted">Unterschiede können auch durch Fach, Schwierigkeit oder besondere Umstände entstehen.</p></div>
   <div class="card stack"><span class="label">Ziele</span>
     <div class="log"><div><b>Q3/26</b> · „Zweimal pro Woche selbst abfragen“ · erreicht</div>
-    <div><b>Q4/26</b> · ${S.goal?esc(S.goal)+" · läuft":"noch keins gewählt"}</div></div></div></div>`;
+    <div><b>Q4/26</b> · ${S.goal?esc(S.goal)+" · läuft":"noch keins gewählt"}</div></div></div>
+  <div class="card stack"><span class="label">Zum Mitnehmen</span><h3>Deine Ergebnisse als Dokument</h3>
+    <p>Alles auf einen Blick: deine Werte, dein Verantwortungs-Satz, dein Ziel und deine Check-ins. Zum Abheften, Ausdrucken oder fürs nächste Quartal.</p>
+    <div class="row"><button class="btn effort" id="dlReport">Als PDF speichern oder drucken</button><button class="btn ghost" id="dlFile">Als Datei herunterladen</button></div>
+    <p class="small muted">Beim PDF öffnet sich der Druckdialog. Dort „Als PDF sichern“ bzw. „Als PDF speichern“ wählen.</p></div></div>`;
 };
 
 /* ---------- Lehrkraft ---------- */
@@ -522,6 +631,14 @@ V.lehrkraft=()=>{
   ${sel?`<div class="card stack"><div class="row" style="justify-content:space-between"><h3>${sel.n} · ${sel.id}</h3><span class="tag ${sel.g[1]}">Ziel: ${sel.g[0]}</span></div>
     ${lineChart(QL,[{color:"var(--effort)",values:sel.A,area:true},{color:"var(--grow)",values:sel.U}],{label:"Verlauf "+sel.n})}
     <p class="small muted">Letzte Reflexion (Beispiel): „Ich habe zu spät angefangen. Nächstes Mal frage ich mich vorher selbst ab.“</p></div>`:`<p class="small muted">Tippe auf eine Zeile, um den Verlauf einer Person zu sehen.</p>`}
+  <details class="card stack"><summary style="cursor:pointer"><span class="label">Hintergrund für Lehrkräfte</span> <b>Fehlerkultur: „Der andere ist schuld“</b></summary>
+    <div class="stack" style="margin-top:12px">
+      <p>Ein Zeitungsartikel beschreibt, dass in Deutschland Fehler oft vertuscht oder anderen zugeschoben werden, statt offen über sie zu sprechen und aus ihnen zu lernen. Christoph Seckler, Professor für Entrepreneurial Strategy an der ESCP Business School, unterscheidet dort eine gute Fehlerkultur, in der Fehler besprochen und genutzt werden, von einer schlechten, in der Schuld verteilt wird. Als Folgen einer schlechten Fehlerkultur nennt der Artikel Angst, Zurückhaltung und Demotivation. Er verweist außerdem auf den Fehlerkultur Report 2023, laut dem viele Führungskräfte Nachteile fürchten, wenn sie Fehler offen ansprechen.</p>
+      <p><b>Bezug zu Mind Grind:</b> „Der andere ist schuld“ ist eine Ursachenerklärung, die nach außen zeigt. Sie schützt kurzfristig, nimmt aber den Blick auf das, was man selbst ändern kann. Der Einstieg in „Ursachen“ und die Übung „Bei wem liegt's?“ unter „Verantwortung“ greifen das auf. Ziel ist nicht, Schuld nach innen zu verlagern, sondern zu fragen: Was liegt in meiner Hand?</p>
+      <p><b>Hinweise für den Unterricht:</b> Die Beobachtungen im Artikel stammen zum Teil aus einer Online-Diskussion und sind nicht repräsentativ. Pauschale Aussagen über „die Deutschen“ eignen sich gut, um kritisch nachzufragen: Stimmt das? Woran würde man das merken? Gilt das auch in unserer Klasse? Für die Lehrkraft lohnt der Hinweis aus dem Artikel, dass eigene Fehler zuzugeben ein starkes Vorbild ist.</p>
+      <p><b>Offene Frage:</b> Aus der Szenen-Übung könnte ein eigener Wert „Verantwortung“ abgeleitet werden. Das ist bisher nur ein Vorschlag und nicht in Fragebogen, Ergebnis oder Klassenübersicht eingebaut.</p>
+      <p class="src">Quelle: Sophia Sichtermann: „Der andere ist schuld“: Am Umgang mit Fehlern lassen sich Deutsche im Alltag erkennen. Soester Anzeiger / Frankfurter Rundschau (Ippen.Media), Dezember 2026, abgerufen am 15.12.2026. <a href="${esc(FK_SOURCE.url)}" target="_blank" rel="noopener">Zum Artikel</a>. Zusammenfassung in eigenen Worten.</p>
+    </div></details>
   <div class="card stack"><h3>Export (pseudonymisiert)</h3>
     <p class="small muted">Nur Kennung statt Name. In der echten App nur für berechtigte Lehrkräfte und erst nach Datenschutzfreigabe.</p>
     <textarea id="csv" readonly style="font-family:ui-monospace,Menlo,monospace;font-size:12px;min-height:120px">${"kennung;quartal;anstrengung;ursachen;ziel;checkins\n"+CLASS.map(c=>`${c.id};${QL[q]};${c.A[q]};${c.U[q]};${c.g[0]};${c.ci}`).join("\n")}</textarea>
@@ -540,7 +657,7 @@ function route(){
   document.querySelectorAll(".pal button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.pal===pal));
   $("#roleS").setAttribute("aria-pressed",S.role==="S"); $("#roleT").setAttribute("aria-pressed",S.role==="T");
   const sc=scores();
-  const done={start:true,fragebogen:sc.done,ergebnis:sc.done,wissen:KNOW.every((k,i)=>S.quiz[i]!=null),ursachen:Object.keys(S.reasons).length===REASONS.length,verantwortung:Object.keys(S.mine).length===MINE.length,workout:Object.keys(S.wo).length>0,ziel:!!S.goal,verlauf:false};
+  const done={start:true,fragebogen:sc.done,ergebnis:sc.done,wissen:KNOW.every((k,i)=>S.quiz[i]!=null),ursachen:Object.keys(S.reasons).length===REASONS.length,verantwortung:Object.keys(S.mine).length===MINE.length&&Object.keys(S.sceneQ).length===SCENES.length,workout:Object.keys(S.wo).length>0,ziel:!!S.goal,verlauf:false};
   $("#steps").hidden=S.role==="T";
   $("#steps").innerHTML=STEPS.map(([k,l],i)=>`<a href="#${k}" class="${k===h?"cur":done[k]&&i>0?"done":""}"><span class="n">${i}</span>${l}</a>`).join("");
   $("#view").innerHTML=V[h]();
@@ -560,9 +677,12 @@ function bind(h){
   }
   if(h==="ursachen"){
     document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{S.reasons[b.dataset.r]=b.dataset.v==="1";rerender();});
+    document.querySelectorAll("[data-fki]").forEach(b=>b.onclick=()=>{S.fkIntro=b.dataset.fki;rerender();});
     $("#nextStep").oninput=e=>{S.next=e.target.value;save();};
   }
   if(h==="verantwortung"){
+    document.querySelectorAll("[data-sc]").forEach(b=>b.onclick=()=>{S.scene[b.dataset.sc]=b.dataset.v;rerender();});
+    document.querySelectorAll("[data-sq]").forEach(b=>b.onclick=()=>{S.sceneQ[b.dataset.sq]=+b.dataset.o;rerender();});
     document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{S.mine[b.dataset.m]=b.dataset.v==="1";rerender();});
     document.querySelectorAll("[data-rc]").forEach(b=>b.onclick=()=>{S.respPick=b.dataset.rc;S.respOwn="";rerender();});
     $("#respOwn").onchange=e=>{S.respOwn=e.target.value.trim();rerender();};
@@ -583,6 +703,7 @@ function bind(h){
       $("#resetGoal").onclick=()=>{S.goal=null;S.goalPick=null;S.checkins=[];S.goalDays=[];S.endShow=false;rerender();};
     }
   }
+  if(h==="verlauf"){ $("#dlReport").onclick=printReport; $("#dlFile").onclick=downloadReport; }
   if(h==="lehrkraft"){
     $("#tq").onchange=e=>{S.tq=+e.target.value;rerender();};
     document.querySelectorAll("tr[data-s]").forEach(tr=>{const f=()=>{S.selT=tr.dataset.s;rerender();};tr.onclick=f;tr.onkeydown=e=>{if(e.key==="Enter")f();};});
