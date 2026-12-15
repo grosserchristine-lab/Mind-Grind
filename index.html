@@ -155,6 +155,15 @@ tbody tr:last-child td{border-bottom:0}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .kpi{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:14px 16px}
 .kpi b{display:block;font-family:var(--display);font-weight:400;font-size:36px;font-variant-numeric:tabular-nums;line-height:1.1}
+#report{display:none}
+@media print{
+  @page{margin:16mm}
+  body{background:#fff!important;color:#000}
+  .proto,#frame{display:none!important}
+  #report{display:block;font:11pt/1.5 var(--body);color:#111}
+  #report h1{font-size:24pt;margin:0 0 4pt} #report h2{font-size:14pt;margin:14pt 0 4pt}
+  #report .rsec{break-inside:avoid} #report .rnote{font-size:9pt;color:#555}
+}
 .quote{margin:0;font-family:var(--display);font-size:clamp(20px,3.6vw,24px);line-height:1.25}
 .src{font-size:12.5px;color:var(--muted)}
 .src a{color:inherit}
@@ -200,6 +209,7 @@ tbody tr:last-child td{border-bottom:0}
   <nav class="steps" id="steps" aria-label="Schritte"></nav>
   <main id="view"></main>
 </div>
+<div id="report" aria-hidden="true"></div>
 
 <script>
 /* ---------- Inhalte (würden später versioniert aus einer Datei geladen) ---------- */
@@ -357,14 +367,18 @@ V.fragebogen=()=>{
     <button class="btn ghost" id="fillDemo">Beispielantworten einsetzen</button></div></div>`;
 };
 
-V.ergebnis=()=>{
-  const sc=scores();
-  if(!sc.done) return `<div class="card stack"><h2>Noch nicht ganz</h2><p>Beantworte erst alle Fragen im Fragebogen.</p><a class="btn" href="#fragebogen">Zum Fragebogen</a></div>`;
-  const [ba,ca]=band(sc.A),[bu,cu]=band(sc.U);
+function scoreTexts(sc){
   const tA=sc.A<45?"Dranbleiben fällt dir manchmal schwer, wenn es zäh wird. Das geht vielen so, und genau das kann man trainieren."
     :sc.A<70?"Du strengst dich oft an, aber nicht immer. Mit kleinen Grind-Einheiten kannst du das ausbauen.":"Du bleibst meistens dran, auch wenn es schwer wird. Das ist eine starke Grundlage.";
   const tU=sc.U<45?"Nach Rückschlägen suchst du die Gründe oft bei Dingen, die du kaum ändern kannst. Wir schauen, wo du doch Einfluss hast."
     :sc.U<70?"Manchmal siehst du, was du selbst ändern kannst, manchmal nicht. Daran arbeiten wir.":"Du erklärst dir Erfolge und Misserfolge oft mit Dingen, die du beeinflussen kannst, z. B. deiner Strategie. Das hilft beim Lernen.";
+  return {tA,tU};
+}
+V.ergebnis=()=>{
+  const sc=scores();
+  if(!sc.done) return `<div class="card stack"><h2>Noch nicht ganz</h2><p>Beantworte erst alle Fragen im Fragebogen.</p><a class="btn" href="#fragebogen">Zum Fragebogen</a></div>`;
+  const [ba,ca]=band(sc.A),[bu,cu]=band(sc.U);
+  const {tA,tU}=scoreTexts(sc);
   return `<div class="stack">
   <div><p class="label">Phase B · Deine Rückmeldung</p><h2 style="margin-top:6px">Das ist dein Startpunkt</h2></div>
   <div class="grid2">
@@ -530,6 +544,34 @@ V.ziel=()=>{
   <div class="row"><a class="btn effort" href="#verlauf">Zu deinem Verlauf →</a></div></div>`;
 };
 
+function reportHTML(){
+  const sc=scores(), {tA,tU}=sc.done?scoreTexts(sc):{tA:"",tU:""};
+  const today=new Date().toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"});
+  const quizOk=KNOW.filter((k,i)=>S.quiz[i]===k.a).length;
+  const rs=respScore();
+  const sec=(t,b)=>`<div class="rsec"><h2>${esc(t)}</h2>${b}</div>`;
+  const li=a=>a.length?`<ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul>`:`<p>Noch nichts eingetragen.</p>`;
+  return `<h1>Mind Grind: Meine Ergebnisse</h1>
+  <p>Mia · 8b · Stand ${today}</p>
+  <p class="rnote">Prototyp mit erfundenen Daten. Fragen, Auswertung und Texte sind Platzhalter und noch nicht wissenschaftlich geprüft.</p>
+  ${sec("Meine Werte",sc.done?`<p><b>Anstrengung: ${sc.A} von 100.</b> ${esc(tA)}</p><p><b>Ursachen: ${sc.U} von 100.</b> ${esc(tU)}</p><p class="rnote">Hoch heißt: eher lernförderlich. Das ist keine feste Eigenschaft und kann sich ändern.</p>`:`<p>Fragebogen noch nicht vollständig ausgefüllt.</p>`)}
+  ${sec("Wissen",`<p>${quizOk} von ${KNOW.length} Mini-Checks richtig.</p>`)}
+  ${sec("Ursachen",li([S.fkIntro?`Einstieg „Kennst du das auch von dir?“: ${esc(S.fkIntro)}`:"",S.next?`Das mache ich als Nächstes anders: ${esc(S.next)}`:""].filter(Boolean)))}
+  ${sec("Verantwortung",li([(S.respOwn||S.respPick)?`Ich übernehme Verantwortung für ${esc(S.respOwn||S.respPick)}.`:"",
+     rs!=null?`Übung „Bei wem liegt's?“: ${rs} von 100 (Anteil der Antworten, die nach vorn schauen; Vorschlag für einen Verantwortungs-Wert, noch nicht entschieden).`:""].filter(Boolean)))}
+  ${sec("Workout",li(Object.entries(S.wo).filter(([k])=>WORKOUTS[k]).map(([k,a])=>`${esc(WORKOUTS[k].t)}: ${a===WORKOUTS[k].a?"gelöst":"noch einmal probieren"}`)))}
+  ${sec("Mein Zwei-Wochen-Ziel",S.goal?`<p><b>${esc(S.goal)}</b></p><p>Tage mit Check-in „umgesetzt“: ${S.goalDays.length} von 14.</p>${li(S.checkins.map(c=>`Tag ${c.day} · ${esc(c.did)}${c.tr?` · Probiert: ${esc(c.tr)}`:""}${c.nx?` · Nächstes Mal: ${esc(c.nx)}`:""}`))}`:`<p>Noch kein Ziel gewählt.</p>`)}`;
+}
+function downloadReport(){
+  const doc=`<!DOCTYPE html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mind Grind – Meine Ergebnisse</title>
+<style>body{font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:#111;max-width:720px;margin:0 auto;padding:24px}h1{font-family:Georgia,serif;font-weight:400;font-size:30px;margin:0 0 4px}h2{font-family:Georgia,serif;font-weight:400;font-size:20px;margin:22px 0 6px}.rnote{font-size:13px;color:#555}</style>
+<body>${reportHTML()}</body></html>`;
+  const url=URL.createObjectURL(new Blob([doc],{type:"text/html"}));
+  const a=document.createElement("a"); a.href=url; a.download="mind-grind-ergebnisse.html"; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function printReport(){ $("#report").innerHTML=reportHTML(); window.print(); }
+
 V.verlauf=()=>{
   const sc=scores();
   const A=[48,55,61,sc.A], U=[42,50,58,sc.U];
@@ -546,7 +588,11 @@ V.verlauf=()=>{
     </div><p class="small muted">Unterschiede können auch durch Fach, Schwierigkeit oder besondere Umstände entstehen.</p></div>
   <div class="card stack"><span class="label">Ziele</span>
     <div class="log"><div><b>Q3/26</b> · „Zweimal pro Woche selbst abfragen“ · erreicht</div>
-    <div><b>Q4/26</b> · ${S.goal?esc(S.goal)+" · läuft":"noch keins gewählt"}</div></div></div></div>`;
+    <div><b>Q4/26</b> · ${S.goal?esc(S.goal)+" · läuft":"noch keins gewählt"}</div></div></div>
+  <div class="card stack"><span class="label">Zum Mitnehmen</span><h3>Deine Ergebnisse als Dokument</h3>
+    <p>Alles auf einen Blick: deine Werte, dein Verantwortungs-Satz, dein Ziel und deine Check-ins. Zum Abheften, Ausdrucken oder fürs nächste Quartal.</p>
+    <div class="row"><button class="btn effort" id="dlReport">Als PDF speichern oder drucken</button><button class="btn ghost" id="dlFile">Als Datei herunterladen</button></div>
+    <p class="small muted">Beim PDF öffnet sich der Druckdialog. Dort „Als PDF sichern“ bzw. „Als PDF speichern“ wählen.</p></div></div>`;
 };
 
 /* ---------- Lehrkraft ---------- */
@@ -657,6 +703,7 @@ function bind(h){
       $("#resetGoal").onclick=()=>{S.goal=null;S.goalPick=null;S.checkins=[];S.goalDays=[];S.endShow=false;rerender();};
     }
   }
+  if(h==="verlauf"){ $("#dlReport").onclick=printReport; $("#dlFile").onclick=downloadReport; }
   if(h==="lehrkraft"){
     $("#tq").onchange=e=>{S.tq=+e.target.value;rerender();};
     document.querySelectorAll("tr[data-s]").forEach(tr=>{const f=()=>{S.selT=tr.dataset.s;rerender();};tr.onclick=f;tr.onkeydown=e=>{if(e.key==="Enter")f();};});
