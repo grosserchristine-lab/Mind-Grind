@@ -23,7 +23,7 @@ Digitales Training für Schüler/innen aller Jahrgangsstufen, die Hauptzielgrupp
 
 Dazu kommt die **Lehrkraftansicht**: Klassenübersicht, Auswahl nach Erhebungszeitpunkt, Verlauf je Person und ein pseudonymisierter CSV-Export.
 
-**Fehlerkultur (Dezember 2026):** Der Artikel „Der andere ist schuld“ (Sophia Sichtermann, Soester Anzeiger / Frankfurter Rundschau) ist dreifach eingebaut: als Einstieg in „Ursachen“ (kurzes Zitat von Christoph Seckler mit Quelle und Frage „Kennt ihr das auch von euch?“), als Übung „Bei wem liegt's?“ unter „Verantwortung“ (fünf selbst formulierte Szenen: Ursache bei der Person, bei anderen oder Zufall, danach „Was kann die Person jetzt tun?“) und als aufklappbarer Hintergrund in der Lehrkraftansicht. Kein Artikeltext übernommen, nur ein kurzes Zitat mit Quellenangabe.
+**Fehlerkultur (Dezember 2026):** Der Artikel „Der andere ist schuld“ (Sophia Sichtermann, Soester Anzeiger / Frankfurter Rundschau) ist dreifach eingebaut: als Einstieg in „Ursachen“ (kurzes Zitat von Christoph Seckler mit Quelle und Frage „Kennst du das auch von dir?“), als Übung „Bei wem liegt's?“ unter „Verantwortung“ (fünf selbst formulierte Szenen: Ursache bei der Person, bei anderen oder Zufall, danach „Was kann die Person jetzt tun?“) und als aufklappbarer Hintergrund in der Lehrkraftansicht. Kein Artikeltext übernommen, nur ein kurzes Zitat mit Quellenangabe.
 
 **Offen:** Soll Verantwortung auch ein eigener Wert im Fragebogen, im Ergebnis und in der Lehrkraftansicht werden? Vorschlag: Aus der Übung „Bei wem liegt's?“ wird ein Wert von 0 bis 100 berechnet (Anteil der Antworten, die nach vorn schauen). Er wird bisher nur unter der Übung angezeigt und nirgends gespeichert oder ausgewertet.
 
